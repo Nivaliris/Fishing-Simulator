@@ -1,1 +1,24 @@
-# Parte B — minijogo CalculoRapido.
+"""Parte B — minijogo de operações aritméticas simples."""
+
+import random
+import time
+
+from .minijogo import Minijogo
+
+
+class CalculoRapido(Minijogo):
+    def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
+        super().__init__("Cálculo rápido", limites)
+
+    def jogar(self) -> int:
+        a, b = random.randint(1, 10), random.randint(1, 10)
+        operador = random.choice(["+", "-"])
+        correto = a + b if operador == "+" else a - b
+        print(f"{a} {operador} {b} = ?")
+        inicio = time.monotonic()
+        resposta = input("Resposta: ")
+        segundos = time.monotonic() - inicio
+        try:
+            return self.avaliar(segundos, int(resposta) == correto)
+        except ValueError:
+            return 0
