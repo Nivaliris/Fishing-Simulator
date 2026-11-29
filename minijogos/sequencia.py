@@ -1,1 +1,19 @@
-# Parte B — minijogo Sequencia.
+"""Parte B — minijogo de reprodução de uma sequência."""
+
+import random
+import time
+
+from .minijogo import Minijogo
+
+
+class Sequencia(Minijogo):
+    def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
+        super().__init__("Sequência", limites)
+
+    def jogar(self) -> int:
+        numeros = [str(random.randint(0, 9)) for _ in range(5)]
+        print("Repete os cinco algarismos:", " ".join(numeros))
+        # O relógio começa apenas quando o desafio já foi apresentado.
+        inicio = time.monotonic()
+        resposta = "".join(input("Resposta: ").split())
+        return self.avaliar(time.monotonic() - inicio, resposta == "".join(numeros))
