@@ -3,6 +3,8 @@
 import random
 import time
 
+from utils.terminal import Terminal
+
 from .minijogo import Minijogo
 
 
@@ -16,7 +18,7 @@ class CalculoRapido(Minijogo):
         correto = a + b if operador == "+" else a - b
         print(f"{a} {operador} {b} = ?")
         inicio = time.monotonic()
-        resposta = input("Resposta: ")
+        resposta = Terminal.ler("Resposta: ")
         segundos = time.monotonic() - inicio
         try:
             return self.avaliar(segundos, int(resposta) == correto)

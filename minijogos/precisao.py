@@ -3,6 +3,8 @@
 import random
 import time
 
+from utils.terminal import Terminal
+
 from .minijogo import Minijogo
 
 
@@ -16,7 +18,7 @@ class Precisao(Minijogo):
         # O tempo acumula entre tentativas; não reinicia após uma pista.
         inicio = time.monotonic()
         for tentativa in range(1, 4):
-            resposta = input(f"Tentativa {tentativa}/3: ")
+            resposta = Terminal.ler(f"Tentativa {tentativa}/3: ")
             segundos = time.monotonic() - inicio
             if segundos > self._limites[2]:
                 return 0

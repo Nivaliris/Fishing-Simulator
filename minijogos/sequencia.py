@@ -3,6 +3,8 @@
 import random
 import time
 
+from utils.terminal import Terminal
+
 from .minijogo import Minijogo
 
 
@@ -15,5 +17,5 @@ class Sequencia(Minijogo):
         print("Repete os cinco algarismos:", " ".join(numeros))
         # O relógio começa apenas quando o desafio já foi apresentado.
         inicio = time.monotonic()
-        resposta = "".join(input("Resposta: ").split())
+        resposta = "".join(Terminal.ler("Resposta: ").split())
         return self.avaliar(time.monotonic() - inicio, resposta == "".join(numeros))

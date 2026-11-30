@@ -2,12 +2,12 @@
 
 Projeto de Programação Orientada a Objetos em Python, exclusivamente no terminal.
 O objetivo é pescar peixes e completar minijogos cuja avaliação depende do tempo
-de resposta. Nesta versão inicial, **nenhuma funcionalidade está implementada**.
+de resposta. A parte B inclui os minijogos, avaliação temporal, menu e modo de demonstração.
 
 ## Responsabilidades
 
 - **Parte A:** `models/` e `services/` — peixes, jogador e sistema de pesca.
-- **Parte B:** `minijogos/`, `main.py` e `demo.py` — minijogos, menu e demonstração.
+- **Parte B:** `minijogos/`, `utils/`, `main.py` e `demo.py` — minijogos, menu e demonstração.
 - **Conjunto:** infraestrutura de testes e CI. Cada elemento escreve os testes da sua parte.
 
 ## Preparar o ambiente
@@ -39,19 +39,23 @@ python -m mypy .
 python -m pytest -v --cov --cov-report=term-missing --cov-report=html
 ```
 
-O relatório HTML fica em `htmlcov/index.html`. Inicialmente, os únicos testes
-ativos verificam a importação dos módulos. Não representam testes funcionais.
-Não existe um mínimo de cobertura nesta fase, pois ainda não há código funcional.
-Adicionar os testes reais nos respetivos ficheiros durante a implementação.
+O relatório HTML fica em `htmlcov/index.html`. Os testes incluem importação, minijogos e integração do menu com objetos simulados.
+Não existe um mínimo de cobertura obrigatório nesta fase.
 
-## Executar o jogo (quando implementado)
+## Executar o jogo
 
 ```bash
 python main.py
 python main.py --demo
 ```
 
-Atualmente estes comandos não iniciam um jogo: os ficheiros estão vazios de lógica.
+O menu é mostrado no início. Usa `M` para voltar a consultá-lo e `0` para sair.
+As cores ANSI são opcionais (define `NO_COLOR` para as desativar).
+
+O modo `--demo` funciona sem a parte A e utiliza capturas simuladas.
+Sem essa opção, o programa utiliza `SistemaPesca` e `Jogador` quando disponíveis.
+O contrato exige construtores sem argumentos, `capturar(score)`,
+`registar(score, peixe)`, `inventario()`, `estatisticas()` e `catalogo()`.
 
 ## GitHub
 
