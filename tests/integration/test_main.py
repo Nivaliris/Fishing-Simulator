@@ -58,7 +58,7 @@ def test_menu_catalogo(capsys):
     assert "Catálogo de teste" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("opcao", ["", "abc", "5", "-1"])
+@pytest.mark.parametrize("opcao", ["", "abc", "6", "-1"])
 def test_opcao_invalida(opcao, capsys):
     with patch("builtins.input", side_effect=[opcao, " 0 "]):
         FishingSimulator(Mock(), Mock()).executar()
@@ -139,3 +139,30 @@ def test_menu_nao_repete(capsys):
     saida = capsys.readouterr().out
     assert saida.count("FISHING SIMULATOR") == 1
     assert "CATÁLOGO" in saida
+
+
+def test_menu_conquistas(capsys):
+    with patch("builtins.input", side_effect=["5", "0"]):
+        FishingSimulator(PescaDemo(), JogadorDemo()).executar()
+    saida = capsys.readouterr().out
+    assert "[5] Conquistas" in saida
+    assert "Conquistas: 0/8" in saida
+    assert saida.count("FISHING SIMULATOR") == 1
+
+
+@pytest.mark.parametrize("score,capturou", [(100, True), (100, False), (0, False)])
+def test_pesca_atualiza_conquistas(score, capturou, capsys):
+    pesca = Mock()
+    pesca.capturar.return_value = "Truta" if capturou else None
+    desafio = Mock(spec=Minijogo)
+    desafio.nome = "Teste"
+    desafio.jogar.return_value = score
+    jogo = FishingSimulator(pesca, JogadorDemo(), [desafio])
+    with patch("main.time.sleep"):
+        with patch("builtins.input", side_effect=["1", "5", "0"]):
+            jogo.executar()
+    saida = capsys.readouterr().out
+    assert ("CONQUISTA DESBLOQUEADA: First Catch" in saida) == capturou
+    assert ("CONQUISTA DESBLOQUEADA: Perfect Catch" in saida) == (score == 100)
+    assert f"Pontos: {score}" in saida
+    assert f"Capturas: {int(capturou)}" in saida

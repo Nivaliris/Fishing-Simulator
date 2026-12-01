@@ -1,4 +1,4 @@
-"""Parte B — minijogo de adivinhação com três tentativas."""
+"Parte B — minijogo de adivinhação com três tentativas."
 
 import random
 import time
@@ -9,6 +9,8 @@ from .minijogo import Minijogo
 
 
 class Precisao(Minijogo):
+    "Classe que herda Minijogo para avaliar a adivinhação de um número."
+
     def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
         super().__init__("Precisão", limites)
 

@@ -1,10 +1,12 @@
-"""Parte B — contrato e avaliação temporal dos minijogos."""
+"Parte B — contrato e avaliação temporal dos minijogos."
 
 from abc import ABC, abstractmethod
 from math import isfinite
 
 
 class Minijogo(ABC):
+    "Classe abstrata que define os desafios e a avaliação pelo tempo."
+
     def __init__(self, nome: str, limites: tuple[float, float, float] = (3, 6, 10)):
         # Os limites são inclusivos e configuráveis para cada desafio.
         if (
@@ -21,7 +23,7 @@ class Minijogo(ABC):
         return self._nome
 
     def avaliar(self, segundos: float, acertou: bool) -> int:
-        """Classifica uma resposta correta pelo tempo total decorrido."""
+        "Classifica uma resposta correta pelo tempo total decorrido."
         if not isfinite(segundos) or segundos < 0:
             raise ValueError("Tempo inválido.")
         if acertou:
@@ -32,5 +34,5 @@ class Minijogo(ABC):
 
     @abstractmethod
     def jogar(self) -> int:
-        """Executa o desafio e devolve 100, 70, 40 ou 0 pontos."""
+        "Executa o desafio e devolve 100, 70, 40 ou 0 pontos."
         pass

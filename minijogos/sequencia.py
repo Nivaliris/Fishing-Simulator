@@ -1,4 +1,4 @@
-"""Parte B — minijogo de reprodução de uma sequência."""
+"Parte B — minijogo de reprodução de uma sequência."
 
 import random
 import time
@@ -9,6 +9,8 @@ from .minijogo import Minijogo
 
 
 class Sequencia(Minijogo):
+    "Classe que herda Minijogo para avaliar a reprodução de algarismos."
+
     def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
         super().__init__("Sequência", limites)
 

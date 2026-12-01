@@ -6,6 +6,9 @@ import time
 from importlib import import_module
 from typing import Protocol
 
+from achievements.evento_pesca import EventoPesca
+from achievements.gestor_conquistas import GestorConquistas
+from achievements.observador import PublicadorPesca
 from minijogos.calculo_rapido import CalculoRapido
 from minijogos.minijogo import Minijogo
 from minijogos.precisao import Precisao
@@ -16,19 +19,23 @@ RESULTADOS = {100: "BOA!", 70: "OK!", 40: "MEH...", 0: "TENTASTE!"}
 
 
 class Pesca(Protocol):
-    """Contrato de integração; não implementa as regras da parte A."""
+    """Contrato que liga o menu ao sistema de pesca da parte A."""
 
     def capturar(self, score: int) -> object | None: ...
     def catalogo(self) -> str: ...
 
 
 class Jogador(Protocol):
+    """Contrato que liga o menu ao jogador da parte A."""
+
     def registar(self, score: int, peixe: object | None) -> None: ...
     def inventario(self) -> str: ...
     def estatisticas(self) -> str: ...
 
 
 class FishingSimulator:
+    """Classe que liga os minijogos, a pesca, o jogador e as conquistas."""
+
     def __init__(
         self, pesca: Pesca, jogador: Jogador, minijogos: list[Minijogo] | None = None
     ) -> None:
@@ -41,6 +48,11 @@ class FishingSimulator:
         )
         if not self._minijogos:
             raise ValueError("É necessário pelo menos um minijogo.")
+
+        # Cada sessão tem o seu gestor, inscrito para receber os eventos de pesca.
+        self._conquistas = GestorConquistas()
+        self._publicador = PublicadorPesca()
+        self._publicador.subscrever(self._conquistas)
 
     def pescar(self) -> None:
         Terminal.titulo("Pesca")
@@ -65,10 +77,13 @@ class FishingSimulator:
         Terminal.mensagem(f"{RESULTADOS[score]} +{score} pontos", cores[score])
         print(f"Capturaste: {peixe}" if peixe is not None else "O peixe escapou!")
 
+        # Notifica após o registo da tentativa, mesmo quando o peixe escapa.
+        self._publicador.notificar(EventoPesca(score, peixe is not None))
+
     def mostrar_menu(self) -> None:
         Terminal.titulo("Fishing Simulator")
         print(
-            "[1] Pescar\n[2] Inventário\n[3] Estatísticas\n[4] Catálogo\n"
+            "[1] Pescar\n[2] Inventário\n[3] Estatísticas\n[4] Catálogo\n[5] Conquistas\n"
             "\n[M] Mostrar menu\n[0] Sair"
         )
 
@@ -94,11 +109,14 @@ class FishingSimulator:
             elif opcao == "4":
                 Terminal.titulo("Catálogo")
                 print(self._pesca.catalogo())
+            elif opcao == "5":
+                self._conquistas.mostrar()
             else:
                 Terminal.mensagem("Opção inválida.", Terminal.VERMELHO)
 
 
 def main() -> None:
+    """Inicia o jogo real ou simulado consoante os argumentos do terminal."""
     parser = argparse.ArgumentParser(description="Fishing Simulator")
     parser.add_argument(
         "--demo", action="store_true", help="Testar com capturas simuladas"
