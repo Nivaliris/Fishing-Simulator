@@ -1,7 +1,9 @@
-"""Parte B — objetos simulados para testar o terminal sem a parte A."""
+"Parte B — objetos simulados para testar o terminal sem a parte A."
 
 
 class PescaDemo:
+    """Classe que simula a pesca para testar o jogo sem a parte A."""
+
     def capturar(self, score: int) -> str | None:
         # Resultado fixo para demonstração; não define probabilidades reais.
         return "Truta (simulada)" if score else None
@@ -11,6 +13,8 @@ class PescaDemo:
 
 
 class JogadorDemo:
+    "Classe que simula o jogador e guarda o progresso temporário."
+
     def __init__(self) -> None:
         self._pontos = 0
         self._tentativas = 0

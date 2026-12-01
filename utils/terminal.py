@@ -5,6 +5,8 @@ import sys
 
 
 class Terminal:
+    """Classe que centraliza a apresentação usada pelo menu e minijogos."""
+
     CIANO = "36"
     VERDE = "32"
     AMARELO = "33"
