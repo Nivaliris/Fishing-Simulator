@@ -1,1 +1,0 @@
-# Parte A — classe Jogador.
