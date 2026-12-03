@@ -1,20 +1,25 @@
 # Parte A — classe Peixe.
 
-from abc import ABC
-
-class Peixe(ABC):
-    mName:str
-    mRarity:str
-    mWeight:float|int
+class Peixe:
     def __init__(
         self,
-        pName:str,
-        pRarity:str,
-        pWeight:float|int,
+        pNome:str,
+        pRaridade:str,
+        pPeso:float|int,
     ):
-        self.mName = pName
-        self.mRarity = pRarity
-        self.mWeight = pWeight
+        self._nome = pNome
+        self._raridade = pRaridade
+        self._peso = pPeso
+
+    @property
+    def Nome(self) -> str: return self._nome
+    @property
+    def Raridade(self) -> str: return self._raridade
+    @property
+    def Peso(self) -> float|int: return self._peso
 
     def __str__(self):
-        return f"Name:{self.mName} | Rarity:{self.mRarity} | Weight{self.mWeight}"
+        return f"Name:{self._nome} | Rarity:{self._raridade} | Weight{self._peso}KG"
+
+    def catalogo(self):
+        pass
