@@ -1,12 +1,16 @@
-"""Parte B — minijogo de operações aritméticas simples."""
+"Parte B — minijogo de operações aritméticas simples."
 
 import random
 import time
+
+from utils.terminal import Terminal
 
 from .minijogo import Minijogo
 
 
 class CalculoRapido(Minijogo):
+    "Classe que herda Minijogo para avaliar respostas a cálculos simples."
+
     def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
         super().__init__("Cálculo rápido", limites)
 
@@ -16,8 +20,9 @@ class CalculoRapido(Minijogo):
         correto = a + b if operador == "+" else a - b
         print(f"{a} {operador} {b} = ?")
         inicio = time.monotonic()
-        resposta = input("Resposta: ")
+        resposta = Terminal.ler("Resposta: ")
         segundos = time.monotonic() - inicio
+        # Uma resposta não numérica conta como falha, sem terminar o jogo.
         try:
             return self.avaliar(segundos, int(resposta) == correto)
         except ValueError:
