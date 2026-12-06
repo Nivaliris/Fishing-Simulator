@@ -6,7 +6,11 @@ from typing import Any
 class GestorSave:
     """Responsável apenas pela leitura e escrita de dados de save em JSON."""
 
-    def __init__(self, caminho: str | Path) -> None:
+
+    def __init__(
+            self,
+             caminho: str | Path="saves/progresso.json"
+    ) -> None:
         self._caminho = Path(caminho)
 
     @property
