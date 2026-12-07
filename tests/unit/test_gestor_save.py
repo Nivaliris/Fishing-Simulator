@@ -1,51 +1,52 @@
 import json
+from pathlib import Path
+
 import pytest
 
+from models.jogador import Jogador
+from models.peixe import Peixe
 from services.gestor_save import GestorSave
 
 
-def test_guardar_e_carregar_dados(tmp_path) -> None:
-    caminho_save = tmp_path / "save.json"
-    gestor = GestorSave(caminho_save)
-    payload = {
-        "jogador": {"nivel": 3, "vida": 85},
-        "conquistas": {"primeira_vitoria": True},
-    }
-
-    gestor.guardar(payload)
-    carregado = gestor.carregar()
-
-    assert carregado == payload
-    assert not (tmp_path / "save.json.tmp").exists()
+def test_guardar_e_carregar_dados(tmp_path: Path) -> None:
+    gestor = GestorSave(tmp_path / "saves" / "save.json")
+    jogador = Jogador("Íris")
+    jogador.registar(100, Peixe("Sardinha", 85, 0.3))
+    dados = {"jogador": jogador.para_dict(), "conquistas": {}}
+    gestor.guardar(dados)
+    assert gestor.carregar() == dados
+    assert Jogador.de_dict(gestor.carregar()["jogador"]).capturas == 1
+    assert not gestor.caminho.with_name("save.json.tmp").exists()
 
 
-def test_carregar_ficheiro_inexistente_levanta_erro(tmp_path) -> None:
-    gestor = GestorSave(tmp_path / "nao_existe.json")
-
+def test_ficheiro_inexistente(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
-        gestor.carregar()
+        GestorSave(tmp_path / "save.json").carregar()
 
 
-def test_carregar_json_corrompido_levanta_erro(tmp_path) -> None:
-    caminho_save = tmp_path / "corrompido.json"
-    caminho_save.write_text("{json invalido", encoding="utf-8")
-    gestor = GestorSave(caminho_save)
-
+def test_json_corrompido(tmp_path: Path) -> None:
+    gestor = GestorSave(tmp_path / "save.json")
+    gestor.caminho.write_text("{json invalido", encoding="utf-8")
     with pytest.raises(json.JSONDecodeError):
         gestor.carregar()
 
 
-def test_carregar_json_nao_dict_levanta_value_error(tmp_path) -> None:
-    caminho_save = tmp_path / "lista.json"
-    caminho_save.write_text('["nao", "e", "dicionario"]', encoding="utf-8")
-    gestor = GestorSave(caminho_save)
-
+def test_json_nao_dict(tmp_path: Path) -> None:
+    gestor = GestorSave(tmp_path / "save.json")
+    gestor.caminho.write_text("[]", encoding="utf-8")
     with pytest.raises(ValueError):
         gestor.carregar()
 
 
-def test_guardar_tipo_invalido_levanta_type_error(tmp_path) -> None:
+def test_dados_invalidos(tmp_path: Path) -> None:
     gestor = GestorSave(tmp_path / "save.json")
-
     with pytest.raises(TypeError):
-        gestor.guardar(["invalido"])  # type: ignore[arg-type]
+        gestor.guardar([])  # type: ignore[arg-type]
+
+
+def test_falha_preserva_save_anterior(tmp_path: Path) -> None:
+    gestor = GestorSave(tmp_path / "save.json")
+    gestor.guardar({"pontos": 100})
+    with pytest.raises(TypeError):
+        gestor.guardar({"invalido": object()})
+    assert gestor.carregar() == {"pontos": 100}

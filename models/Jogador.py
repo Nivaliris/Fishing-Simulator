@@ -1,104 +1,83 @@
-# Parte A — classe Jogador.
+from typing import Any
 
-from Peixe import Peixe
+from models.peixe import Peixe
+
 
 class Jogador:
-    def __init__(
-        self,
-        pNome: str
-    ) -> None:
-        self._nome = pNome
-        self._pontosTotais: int = 0
-        self._tentativas: int = 0
+    """Gere o progresso e o inventário de objetos Peixe por composição."""
+
+    def __init__(self, nome: str = "Jogador") -> None:
+        if not isinstance(nome, str) or not nome.strip():
+            raise ValueError("O nome do jogador não pode estar vazio.")
+        self._nome = nome.strip()
+        self._pontos = 0
+        self._tentativas = 0
         self._inventario: list[Peixe] = []
 
     @property
     def nome(self) -> str:
         return self._nome
+
     @property
-    def pontosTotais(self) -> int:
-        return self._pontosTotais
+    def pontos(self) -> int:
+        return self._pontos
+
     @property
     def tentativas(self) -> int:
         return self._tentativas
+
     @property
     def capturas(self) -> int:
         return len(self._inventario)
 
-    def para_dict(self) -> dict:
+    def registar(self, score: int, peixe: object | None) -> None:
+        """Regista os pontos do desafio, mesmo quando não há captura."""
+        if score not in (0, 40, 70, 100):
+            raise ValueError("Pontuação inválida.")
+        if peixe is not None and not isinstance(peixe, Peixe):
+            raise TypeError("A captura deve ser um objeto Peixe.")
+        self._pontos += score
+        self._tentativas += 1
+        if isinstance(peixe, Peixe):
+            self._inventario.append(peixe)
+
+    def para_dict(self) -> dict[str, Any]:
         return {
-            "nome": self._nome,
-            "pontosTotais": self._pontosTotais,
-            "tentativas": self._tentativas,
-            "inventario": [
-                peixe.para_dict()
-                for peixe in self._inventario
-            ],
+            "nome": self.nome,
+            "pontos": self.pontos,
+            "tentativas": self.tentativas,
+            "inventario": [peixe.para_dict() for peixe in self._inventario],
         }
 
     @classmethod
-    def de_dict(cls, dados: dict) -> "Jogador":
+    def de_dict(cls, dados: dict[str, Any]) -> "Jogador":
         jogador = cls(dados["nome"])
-        jogador._pontosTotais = dados["pontosTotais"]
-        jogador._tentativas = dados["tentativas"]
-        jogador._inventario = [
-            Peixe.de_dict(peixe)
-            for peixe in dados["inventario"]
-        ]
+        pontos = dados["pontos"]
+        tentativas = dados["tentativas"]
+        inventario = dados["inventario"]
+        if type(pontos) is not int or type(tentativas) is not int:
+            raise ValueError("Pontos e tentativas devem ser inteiros.")
+        if not isinstance(inventario, list):
+            raise ValueError("Inventário inválido.")
+        if tentativas < len(inventario) or not 0 <= pontos <= tentativas * 100:
+            raise ValueError("Progresso inválido.")
+        jogador._pontos = pontos
+        jogador._tentativas = tentativas
+        jogador._inventario = [Peixe.de_dict(peixe) for peixe in inventario]
         return jogador
 
-    def registar(self, score: int, peixe: Peixe | None) -> None:
-        self._pontosTotais += score
-        self._tentativas += 1
-
-        if peixe is not None:
-            self._inventario.append(peixe)
-
     def estatisticas(self) -> str:
-        return (f"---- ESTATÍSTICAS ----\n"
-                f"Nome: {self._nome}\n"
-                f"Pontuação Total: {self._pontosTotais}\n"
-                f"Jogadas: {self._tentativas}\n"
-                f"Peixes Capturados: {self.capturas}\n\n")
+        return (
+            f"Nome: {self.nome}\nPontuação total: {self.pontos}\n"
+            f"Tentativas: {self.tentativas}\nPeixes capturados: {self.capturas}"
+        )
 
     def inventario(self) -> str:
         if not self._inventario:
-            return "Inventário Vazio"
-
-        linhas = ["---- INVENTARIO ----"]
-        largura_nome = max(len(peixe.nome) for peixe in self._inventario) + 2
-        largura_raridade = (
-                max(len(str(peixe.raridade.value)) for peixe in self._inventario) + 2
-        )
-
-        for peixe in self._inventario:
-            raridade_str = str(peixe.raridade.value)
-            linhas.append(
-                f"{peixe.nome:<{largura_nome}}| {raridade_str:<{largura_raridade}}| {peixe.peso:.1f} kg"
-            )
-
-        total = len(self._inventario)
-        palavra_peixe = "peixe" if total == 1 else "peixes"
-        linhas.append("")
-        linhas.append(f"Total: {total} {palavra_peixe}")
-
-        return "\n".join(linhas)
-
-    def catalogo(self, peixes_existentes: list[Peixe]) -> str:
-        if not peixes_existentes:
-            return "Catálogo Vazio"
-
-        unicos: list[tuple[str, str]] = []
-        vistos: set[str] = set()
-        for peixe in peixes_existentes:
-            if peixe.nome not in vistos:
-                vistos.add(peixe.nome)
-                unicos.append((peixe.nome, str(peixe.raridade.value)))
-
-        largura_nome = max(len(nome) for nome, _ in unicos) + 2
-
-        linhas = ["--- CATÁLOGO ---"]
-        for nome, raridade_str in unicos:
-            linhas.append(f"{nome:<{largura_nome}}| {raridade_str} ")
-
-        return "\n".join(linhas)
+            return "Inventário vazio."
+        largura = max(len(peixe.nome) for peixe in self._inventario)
+        linhas = [
+            f"{peixe.nome:<{largura}} | {peixe.raridade.value:<8} | {peixe.peso:.2f} kg"
+            for peixe in self._inventario
+        ]
+        return "\n".join(linhas + [f"Total de peixes: {self.capturas}"])
