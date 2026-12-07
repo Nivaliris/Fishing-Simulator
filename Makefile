@@ -1,4 +1,4 @@
-.DEFAULT_GOAL := help
+    .DEFAULT_GOAL := help
 PYTHON ?= python
 
 .PHONY: help install run demo format format-check lint types test coverage ci clean

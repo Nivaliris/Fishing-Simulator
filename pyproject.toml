@@ -5,6 +5,15 @@ line-length = 88
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
 
+[tool.ruff.lint.isort]
+known-first-party = [
+    "models",
+    "services",
+    "achievements",
+    "minijogos",
+    "utils",
+]
+
 [tool.mypy]
 python_version = "3.10"
 check_untyped_defs = true

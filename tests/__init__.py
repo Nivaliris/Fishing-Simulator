@@ -1,1 +1,0 @@
-# Conjunto — pacote de testes.
