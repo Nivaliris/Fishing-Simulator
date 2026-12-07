@@ -82,6 +82,10 @@ class FishingSimulator:
         Terminal.mensagem(f"MINIJOGO: {minijogo.nome}", Terminal.AZUL)
         score = minijogo.jogar()
         peixe = self._pesca.capturar(score)
+
+        # Uma tentativa sem captura não atribui pontos.
+        if peixe is None:
+            score = 0
         # Os pontos contam mesmo quando o peixe escapa.
         self._jogador.registar(score, peixe)
         cores = {
