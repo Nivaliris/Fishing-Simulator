@@ -27,6 +27,5 @@ class PeixeFactory:
     def catalogo(self) -> list[Peixe]:
         """Devolve exemplares de referência, sem consumir números aleatórios."""
         return [
-            Peixe(nome, chance, minimo)
-            for nome, chance, minimo, _ in self._ESPECIES
+            Peixe(nome, chance, minimo) for nome, chance, minimo, _ in self._ESPECIES
         ]
