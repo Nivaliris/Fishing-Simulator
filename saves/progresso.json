@@ -1,0 +1,22 @@
+{
+    "versao": 1,
+    "jogador": {
+        "nome": "Iris",
+        "pontos": 70,
+        "tentativas": 3,
+        "inventario": [
+            {
+                "nome": "Carapau",
+                "chance": 65.0,
+                "peso": 0.8916960797625249
+            }
+        ]
+    },
+    "conquistas": {
+        "ultimo_score": 70,
+        "sequencia": 0,
+        "desbloqueadas": [
+            "First Catch"
+        ]
+    }
+}

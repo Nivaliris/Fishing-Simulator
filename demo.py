@@ -1,4 +1,4 @@
-"Parte B — objetos simulados para testar o terminal sem a parte A."
+"""Parte B — objetos simulados para testar o terminal sem a parte A."""
 
 
 class PescaDemo:
@@ -13,14 +13,28 @@ class PescaDemo:
 
 
 class JogadorDemo:
-    "Classe que simula o jogador e guarda o progresso temporário."
+    """Classe que simula o jogador e guarda o progresso temporário."""
 
     def __init__(self) -> None:
         self._pontos = 0
         self._tentativas = 0
         self._capturas: list[str] = []
 
+    @property
+    def pontos(self) -> int:
+        return self._pontos
+
+    @property
+    def capturas(self) -> int:
+        return len(self._capturas)
+
+    @property
+    def tentativas(self) -> int:
+        return self._tentativas
+
     def registar(self, score: int, peixe: object | None) -> None:
+        if score not in (0, 40, 70, 100):
+            raise ValueError("Pontuação inválida.")
         self._tentativas += 1
         self._pontos += score
         if peixe is not None:

@@ -12,6 +12,8 @@ known-first-party = [
     "achievements",
     "minijogos",
     "utils",
+    "demo",
+    "main",
 ]
 
 [tool.mypy]
