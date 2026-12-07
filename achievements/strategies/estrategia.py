@@ -13,6 +13,10 @@ class Estrategia(ABC):
             raise ValueError("O objetivo deve ser positivo.")
         self._objetivo = objetivo
 
+    def pode_ter_atingido(self, progresso: Progresso) -> bool:
+        """Verifica requisitos cumulativos que permanecem verdadeiros."""
+        return self.atingiu(progresso)
+
     @abstractmethod
     def atingiu(self, progresso: Progresso) -> bool:
         """Verifica se o progresso satisfaz o critério."""

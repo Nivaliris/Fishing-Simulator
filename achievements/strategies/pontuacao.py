@@ -16,3 +16,7 @@ class EstrategiaPontuacao(Estrategia):
         if self._acumulada:
             return progresso.pontos >= self._objetivo
         return progresso.ultimo_score >= self._objetivo
+
+    def pode_ter_atingido(self, progresso: Progresso) -> bool:
+        # Mesmo um resultado individual anterior exige pontos acumulados suficientes.
+        return progresso.pontos >= self._objetivo
