@@ -1,11 +1,11 @@
-"""Parte B — apresentação reutilizável do jogo no terminal."""
+"Parte B — apresentação reutilizável do jogo no terminal."
 
 import os
 import sys
 
 
 class Terminal:
-    """Classe que centraliza a apresentação usada pelo menu e minijogos."""
+    "Classe que centraliza a apresentação usada pelo menu e minijogos."
 
     CIANO = "36"
     VERDE = "32"

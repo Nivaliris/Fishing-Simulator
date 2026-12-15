@@ -1,4 +1,4 @@
-"""Parte B — testa a comunicação entre o publicador e os observadores."""
+"Parte B — testa a comunicação entre o publicador e os observadores."
 
 from unittest.mock import Mock
 
@@ -54,10 +54,10 @@ def test_gestor_notifica_apenas_uma_vez(capsys):
 def test_gestor_fuga_e_sessoes_independentes(capsys):
     jogador = JogadorDemo()
     gestor = GestorConquistas(jogador)
-    jogador.registar(100, None)
-    gestor.atualizar(EventoPesca(100, False))
+    jogador.registar(0, None)
+    gestor.atualizar(EventoPesca(0, False))
     saida = capsys.readouterr().out
-    assert "Perfect Catch" in saida
+    assert "Perfect Catch" not in saida
     assert "First Catch" not in saida
     GestorConquistas(JogadorDemo()).mostrar()
     assert "Conquistas: 0/8" in capsys.readouterr().out

@@ -11,7 +11,7 @@ from .minijogo import Minijogo
 class Precisao(Minijogo):
     "Classe que herda Minijogo para avaliar a adivinhação de um número."
 
-    def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
+    def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)) -> None:
         super().__init__("Precisão", limites)
 
     def jogar(self) -> int:

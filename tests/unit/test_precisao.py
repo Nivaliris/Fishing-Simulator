@@ -1,4 +1,4 @@
-"""Parte B — testes das tentativas, pistas e tempo acumulado."""
+"Parte B — testes das tentativas, pistas e tempo acumulado."
 
 from unittest.mock import patch
 

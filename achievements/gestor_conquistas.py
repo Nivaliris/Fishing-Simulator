@@ -1,4 +1,4 @@
-"""Parte B — integração das conquistas com os eventos do jogo."""
+"Parte B — integração das conquistas com os eventos do jogo."
 
 from typing import Any
 
@@ -10,7 +10,7 @@ from utils.terminal import Terminal
 
 
 class GestorConquistas(Observador):
-    """Classe que liga os eventos de pesca às estratégias de desbloqueio."""
+    "Classe que liga os eventos de pesca às estratégias de desbloqueio."
 
     def __init__(self, fonte: FonteProgresso) -> None:
         self._progresso = Progresso(fonte)
@@ -19,6 +19,7 @@ class GestorConquistas(Observador):
     def atualizar(self, evento: EventoPesca) -> None:
         # O jogador já foi atualizado; regista apenas o histórico das conquistas.
         self._progresso.registar(evento.score)
+        # O gestor não conhece os critérios: cada conquista usa a sua estratégia.
         for conquista in self._conquistas:
             if conquista.verificar(self._progresso):
                 Terminal.mensagem(
@@ -27,7 +28,7 @@ class GestorConquistas(Observador):
                 print(conquista.descricao)
 
     def para_dict(self) -> dict[str, Any]:
-        """Guarda apenas o histórico que não pode ser deduzido do jogador."""
+        "Guarda apenas o histórico que não pode ser deduzido do jogador."
         return {
             "ultimo_score": self._progresso.ultimo_score,
             "sequencia": self._progresso.sequencia,

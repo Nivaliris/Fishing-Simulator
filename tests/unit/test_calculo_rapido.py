@@ -1,4 +1,4 @@
-"""Parte B — testes das operações e das respostas inválidas."""
+"Parte B — testes das operações e das respostas inválidas."
 
 from unittest.mock import patch
 

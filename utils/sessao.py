@@ -1,4 +1,4 @@
-"""Parte B — integração do jogador e das conquistas com a persistência."""
+"Parte B — integração do jogador e das conquistas com a persistência."
 
 from achievements.gestor_conquistas import GestorConquistas
 from models.jogador import Jogador
@@ -6,7 +6,7 @@ from services.gestor_save import GestorSave
 
 
 class Sessao:
-    """Coordena o estado de uma sessão real sem implementar a escrita JSON."""
+    "Classe que reúne o jogador e as conquistas e delega a gravação no GestorSave."
 
     VERSAO = 1
 
@@ -31,7 +31,8 @@ class Sessao:
         return self._conquistas
 
     def guardar(self) -> None:
-        """Guarda ambos os componentes numa única operação atómica."""
+        "Guarda ambos os componentes numa única operação atómica."
+        # Guardamos os dois componentes juntos para manter o progresso consistente.
         self._gestor_save.guardar(
             {
                 "versao": self.VERSAO,
@@ -42,7 +43,7 @@ class Sessao:
 
     @classmethod
     def carregar(cls, gestor_save: GestorSave) -> "Sessao":
-        """Reconstrói os componentes sem modificar o ficheiro original."""
+        "Reconstrói os componentes sem modificar o ficheiro original."
         dados = gestor_save.carregar()
         if type(dados.get("versao")) is not int or dados["versao"] != cls.VERSAO:
             raise ValueError("Versão de save não suportada.")
@@ -52,6 +53,7 @@ class Sessao:
             conquistas_dados, dict
         ):
             raise ValueError("Estrutura de save inválida.")
+        # Reconstruímos primeiro o jogador porque as conquistas consultam os seus totais.
         jogador = Jogador.de_dict(jogador_dados)
         conquistas = GestorConquistas.de_dict(jogador, conquistas_dados)
         return cls(jogador, gestor_save, conquistas)

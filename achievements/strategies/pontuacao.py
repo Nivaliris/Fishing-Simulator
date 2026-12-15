@@ -1,11 +1,11 @@
-"""Parte B — critério de pontuação total ou de uma tentativa."""
+"Parte B — critério de pontuação total ou de uma tentativa."
 
 from achievements.progresso import Progresso
 from achievements.strategies.estrategia import Estrategia
 
 
 class EstrategiaPontuacao(Estrategia):
-    """Classe que herda Estrategia para verificar pontos totais ou individuais."""
+    "Classe que herda Estrategia para verificar pontos totais ou individuais."
 
     def __init__(self, objetivo: int, acumulada: bool = True) -> None:
         super().__init__(objetivo)

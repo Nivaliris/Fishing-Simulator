@@ -1,4 +1,4 @@
-"""Parte B — menu e integração com o contrato da parte A."""
+"Parte B — menu e integração com o contrato da parte A."
 
 from __future__ import annotations
 
@@ -27,14 +27,14 @@ RESULTADOS = {100: "BOA!", 70: "OK!", 40: "MEH...", 0: "TENTASTE!"}
 
 
 class Pesca(Protocol):
-    """Contrato que liga o menu ao sistema de pesca da parte A."""
+    "Protocol que permite usar o sistema real ou uma implementação de demonstração."
 
     def capturar(self, score: int) -> object | None: ...
     def catalogo(self) -> str: ...
 
 
 class Jogador(FonteProgresso, Protocol):
-    """Contrato que liga o menu ao jogador da parte A."""
+    "Protocol que define os dados e comportamentos do jogador usados pelo menu."
 
     def registar(self, score: int, peixe: object | None) -> None: ...
     def inventario(self) -> str: ...
@@ -42,7 +42,7 @@ class Jogador(FonteProgresso, Protocol):
 
 
 class FishingSimulator:
-    """Classe que liga os minijogos, a pesca, o jogador e as conquistas."""
+    "Classe que coordena os minijogos, o sistema de pesca, o jogador e as conquistas."
 
     def __init__(
         self,
@@ -53,6 +53,7 @@ class FishingSimulator:
         conquistas: GestorConquistas | None = None,
         guardar: Callable[[], None] | None = None,
     ) -> None:
+        # A injeção de dependências permite usar o jogo real, o demo ou objetos de teste.
         self._pesca = pesca
         self._jogador = jogador
         self._minijogos = (
@@ -77,16 +78,17 @@ class FishingSimulator:
         print("À espera de um peixe...")
         time.sleep(random.randint(1, 3))
         Terminal.mensagem("Um peixe mordeu o isco!", Terminal.AMARELO)
+        # Todos os desafios implementam jogar(), por isso não precisamos de ifs por tipo.
         minijogo = random.choice(self._minijogos)
         print()
         Terminal.mensagem(f"MINIJOGO: {minijogo.nome}", Terminal.AZUL)
         score = minijogo.jogar()
         peixe = self._pesca.capturar(score)
 
-        # Uma tentativa sem captura não atribui pontos.
-        if peixe is None:
+        # Só registamos pontos quando existe uma captura válida.
+        if score == 0 or peixe is None:
             score = 0
-        # Os pontos contam mesmo quando o peixe escapa.
+            peixe = None
         self._jogador.registar(score, peixe)
         cores = {
             100: Terminal.VERDE,
@@ -98,7 +100,7 @@ class FishingSimulator:
         Terminal.mensagem(f"{RESULTADOS[score]} +{score} pontos", cores[score])
         print(f"Capturaste: {peixe}" if peixe is not None else "O peixe escapou!")
 
-        # Notifica após o registo da tentativa, mesmo quando o peixe escapa.
+        # Observer: as conquistas consultam os totais após atualizar o jogador.
         self._publicador.notificar(EventoPesca(score, peixe is not None))
         # Só guarda depois de ambos os componentes registarem a tentativa.
         if self._guardar is not None:
@@ -141,7 +143,7 @@ class FishingSimulator:
 
 
 def _iniciar_sessao(gestor: GestorSave) -> Sessao:
-    """Carrega o progresso ou pede um nome quando não existe um save."""
+    "Carrega o progresso ou pede um nome quando não existe um save."
     from models.jogador import Jogador as JogadorReal
     from utils.sessao import Sessao
 
@@ -161,7 +163,7 @@ def _iniciar_sessao(gestor: GestorSave) -> Sessao:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Inicia o jogo e sinaliza erros de persistência sem destruir o save."""
+    "Inicia o jogo e sinaliza erros de persistência sem destruir o save."
     parser = argparse.ArgumentParser(description="Fishing Simulator")
     parser.add_argument(
         "--demo", action="store_true", help="Testar com capturas simuladas"
@@ -174,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        # O demo é independente da Parte A e nunca lê nem grava um save real.
         if args.demo:
             from demo import JogadorDemo, PescaDemo
 

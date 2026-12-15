@@ -1,4 +1,4 @@
-"""Testes adicionais da Parte A, sem alterar a sua implementação."""
+"Testes adicionais da Parte A, sem alterar a sua implementação."
 
 import random
 from typing import Any
