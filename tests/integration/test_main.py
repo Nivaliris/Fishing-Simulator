@@ -1,4 +1,4 @@
-"""Parte B — integração do menu com os contratos e os minijogos."""
+"Parte B — integração do menu com os contratos e os minijogos."
 
 from unittest.mock import Mock, patch
 
@@ -10,16 +10,21 @@ from minijogos.minijogo import Minijogo
 
 
 @pytest.mark.parametrize(
-    "score,rotulo", [(100, "BOA!"), (70, "OK!"), (40, "MEH..."), (0, "TENTASTE!")]
+    "score,peixe,score_final,rotulo",
+    [
+        (100, "Truta", 100, "BOA!"),
+        (70, "Truta", 70, "OK!"),
+        (40, "Truta", 40, "MEH..."),
+        (0, None, 0, "TENTASTE!"),
+        (100, None, 0, "TENTASTE!"),
+        (70, None, 0, "TENTASTE!"),
+        (40, None, 0, "TENTASTE!"),
+        (0, "Truta", 0, "TENTASTE!"),
+    ],
 )
-@pytest.mark.parametrize("peixe", ["Truta", None])
-def test_pescar(score, rotulo, peixe, capsys):
+def test_pescar(score, peixe, score_final, rotulo, capsys):
     pesca = Mock()
-    jogador = Mock(wraps=JogadorDemo())
-    # O progresso consulta os totais reais; este mock só observa registar().
-    jogador.pontos = score
-    jogador.capturas = int(peixe is not None)
-    jogador.tentativas = 1
+    jogador = JogadorDemo()
     desafio = Mock(spec=Minijogo)
     desafio.nome = "Teste"
     desafio.jogar.return_value = score
@@ -33,11 +38,13 @@ def test_pescar(score, rotulo, peixe, capsys):
     espera.assert_called_once_with(2)
     desafio.jogar.assert_called_once_with()
     pesca.capturar.assert_called_once_with(score)
-    jogador.registar.assert_called_once_with(score, peixe)
+    assert jogador.pontos == score_final
+    assert jogador.tentativas == 1
+    assert jogador.capturas == int(score_final > 0)
     saida = capsys.readouterr().out
     assert "MINIJOGO: Teste" in saida
-    assert f"{rotulo} +{score} pontos" in saida
-    assert ("Capturaste: Truta" if peixe else "O peixe escapou!") in saida
+    assert f"{rotulo} +{score_final} pontos" in saida
+    assert ("Capturaste: Truta" if score_final else "O peixe escapou!") in saida
 
 
 @pytest.mark.parametrize(
@@ -150,8 +157,10 @@ def test_pesca_atualiza_conquistas(score, capturou, capsys):
             jogo.executar()
     saida = capsys.readouterr().out
     assert ("CONQUISTA DESBLOQUEADA: First Catch" in saida) == capturou
-    assert ("CONQUISTA DESBLOQUEADA: Perfect Catch" in saida) == (score == 100)
-    assert f"Pontos: {score}" in saida
+    assert ("CONQUISTA DESBLOQUEADA: Perfect Catch" in saida) == (
+        score == 100 and capturou
+    )
+    assert f"Pontos: {score if capturou else 0}" in saida
     assert f"Capturas: {int(capturou)}" in saida
 
 
@@ -160,3 +169,16 @@ def test_demo_score_invalido():
     with pytest.raises(ValueError):
         jogador.registar(50, None)
     assert jogador.pontos == jogador.tentativas == jogador.capturas == 0
+
+
+@pytest.mark.parametrize("score,peixe", [(100, None), (0, "Truta")])
+def test_demo_rejeita_resultado_incoerente(score, peixe):
+    jogador = JogadorDemo()
+    with pytest.raises(ValueError):
+        jogador.registar(score, peixe)
+    assert jogador.pontos == jogador.tentativas == jogador.capturas == 0
+
+
+def test_pesca_demo_score_invalido():
+    with pytest.raises(ValueError):
+        PescaDemo().capturar(50)

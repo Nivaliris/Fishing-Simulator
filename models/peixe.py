@@ -4,13 +4,14 @@ from models.raridade import Raridade
 
 
 class Peixe:
-    """Representa um peixe individual e permite serializar os seus dados."""
+    "Representa cada peixe capturado, com os seus dados e a respetiva raridade."
 
     def __init__(self, nome: str, chance: float, peso: float) -> None:
+        # Validamos os atributos antes de criar um objeto que pode ser guardado.
         if not isinstance(nome, str) or not nome.strip():
             raise ValueError("O nome do peixe não pode estar vazio.")
         if not 0 <= chance <= 100:
-            raise ValueError("A chance deve estar entre 0 e 100.")
+            raise ValueError("O índice de frequência deve estar entre 0 e 100.")
         if not 0 < peso < float("inf"):
             raise ValueError("O peso deve ser positivo e finito.")
         self._nome = nome.strip()
@@ -31,6 +32,7 @@ class Peixe:
 
     @property
     def raridade(self) -> Raridade:
+        # A raridade deriva do índice base, sem guardar informação duplicada.
         if self._chance >= 80:
             return Raridade.COMUM
         elif self._chance >= 50:
@@ -42,14 +44,16 @@ class Peixe:
         return Raridade.MITICO
 
     def para_dict(self) -> dict[str, Any]:
+        # A chave chance mantém-se para preservar o formato dos saves anteriores.
         return {"nome": self.nome, "chance": self.chance, "peso": self.peso}
 
     @classmethod
     def de_dict(cls, dados: dict[str, Any]) -> "Peixe":
+        # Reconstruímos o objeto através do construtor e das mesmas validações.
         return cls(dados["nome"], dados["chance"], dados["peso"])
 
     def __str__(self) -> str:
         return (
-            f"Nome: {self.nome} | Chance: {self.chance:g}% | "
+            f"Nome: {self.nome} | "
             f"Raridade: {self.raridade.value} | Peso: {self.peso:.2f} kg"
         )

@@ -7,7 +7,9 @@ from math import isfinite
 class Minijogo(ABC):
     "Classe abstrata que define os desafios e a avaliação pelo tempo."
 
-    def __init__(self, nome: str, limites: tuple[float, float, float] = (3, 6, 10)):
+    def __init__(
+        self, nome: str, limites: tuple[float, float, float] = (3, 6, 10)
+    ) -> None:
         # Os limites são inclusivos e configuráveis para cada desafio.
         if (
             len(limites) != 3
@@ -26,6 +28,7 @@ class Minijogo(ABC):
         "Classifica uma resposta correta pelo tempo total decorrido."
         if not isfinite(segundos) or segundos < 0:
             raise ValueError("Tempo inválido.")
+        # A avaliação é comum aos três desafios; cada subclasse só define como se joga.
         if acertou:
             for limite, pontos in zip(self._limites, (100, 70, 40)):
                 if segundos <= limite:

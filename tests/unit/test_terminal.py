@@ -1,4 +1,4 @@
-"""Parte B — testes da apresentação e compatibilidade sem cores."""
+"Parte B — testes da apresentação e compatibilidade sem cores."
 
 from unittest.mock import patch
 

@@ -1,11 +1,13 @@
-"""Parte B — objetos simulados para testar o terminal sem a parte A."""
+"Parte B — objetos simulados para testar o terminal sem a parte A."
 
 
 class PescaDemo:
-    """Classe que simula a pesca para testar o jogo sem a parte A."""
+    "Implementação simulada da pesca, usada pelo mesmo menu sem depender da Parte A."
 
     def capturar(self, score: int) -> str | None:
-        # Resultado fixo para demonstração; não define probabilidades reais.
+        if score not in (0, 40, 70, 100):
+            raise ValueError("Pontuação inválida.")
+        # Simula a captura, sem depender de sorteios ou da Factory real.
         return "Truta (simulada)" if score else None
 
     def catalogo(self) -> str:
@@ -13,7 +15,7 @@ class PescaDemo:
 
 
 class JogadorDemo:
-    """Classe que simula o jogador e guarda o progresso temporário."""
+    "Classe que simula o jogador e guarda o progresso temporário."
 
     def __init__(self) -> None:
         self._pontos = 0
@@ -35,6 +37,8 @@ class JogadorDemo:
     def registar(self, score: int, peixe: object | None) -> None:
         if score not in (0, 40, 70, 100):
             raise ValueError("Pontuação inválida.")
+        if (score == 0) != (peixe is None):
+            raise ValueError("A pontuação deve corresponder ao resultado da captura.")
         self._tentativas += 1
         self._pontos += score
         if peixe is not None:

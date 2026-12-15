@@ -10,7 +10,7 @@ class Observador(ABC):
 
     @abstractmethod
     def atualizar(self, evento: EventoPesca) -> None:
-        """Recebe o resultado de uma tentativa de pesca."""
+        "Recebe o resultado de uma tentativa de pesca."
         pass
 
 
@@ -26,5 +26,6 @@ class PublicadorPesca:
             self._observadores.append(observador)
 
     def notificar(self, evento: EventoPesca) -> None:
+        # O publicador comunica pelo contrato Observador, sem conhecer as subclasses.
         for observador in self._observadores:
             observador.atualizar(evento)

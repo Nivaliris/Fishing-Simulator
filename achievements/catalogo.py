@@ -7,7 +7,8 @@ from achievements.strategies.sequencia import EstrategiaSequencia
 
 
 def criar_conquistas() -> list[Conquista]:
-    # Cada sessão recebe objetos novos, sem partilhar conquistas desbloqueadas.
+    # Reutilizamos três estratégias com objetivos diferentes nas oito conquistas.
+    # Cada sessão cria objetos novos para não partilhar conquistas desbloqueadas.
     return [
         Conquista("First Catch", "Capturar 1 peixe.", EstrategiaCapturas(1)),
         Conquista("Experienced Fisher", "Capturar 10 peixes.", EstrategiaCapturas(10)),

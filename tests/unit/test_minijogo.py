@@ -1,4 +1,4 @@
-"""Parte B — testes do contrato e dos limites de pontuação."""
+"Parte B — testes do contrato e dos limites de pontuação."
 
 from typing import Any
 

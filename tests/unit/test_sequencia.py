@@ -1,4 +1,4 @@
-"""Parte B — testes da sequência com relógio e aleatoriedade simulados."""
+"Parte B — testes da sequência com relógio e aleatoriedade simulados."
 
 from unittest.mock import patch
 

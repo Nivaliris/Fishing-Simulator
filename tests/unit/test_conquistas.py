@@ -1,4 +1,4 @@
-"""Parte B — testa as estratégias e o desbloqueio único das conquistas."""
+"Parte B — testa as estratégias e o desbloqueio único das conquistas."
 
 import pytest
 
@@ -42,11 +42,13 @@ def test_score_invalido(score: int) -> None:
 def test_progresso() -> None:
     jogador = JogadorDemo()
     progresso = Progresso(jogador)
-    registar(jogador, progresso, 100, False)
     registar(jogador, progresso, 100, True)
-    assert (progresso.pontos, progresso.capturas, progresso.sequencia) == (200, 1, 2)
+    registar(jogador, progresso, 100, True)
+    assert (progresso.pontos, progresso.capturas, progresso.sequencia) == (200, 2, 2)
     registar(jogador, progresso, 70, True)
     assert (progresso.ultimo_score, progresso.sequencia) == (70, 0)
+    registar(jogador, progresso, 0, False)
+    assert (progresso.pontos, progresso.capturas, progresso.sequencia) == (270, 3, 0)
 
 
 @pytest.mark.parametrize("objetivo", [1, 10, 25])
@@ -57,7 +59,7 @@ def test_capturas(objetivo: int) -> None:
     for _ in range(objetivo - 1):
         registar(jogador, progresso, 70, True)
     assert not estrategia.atingiu(progresso)
-    registar(jogador, progresso, 70, False)
+    registar(jogador, progresso, 0, False)
     assert not estrategia.atingiu(progresso)
     registar(jogador, progresso, 70, True)
     assert estrategia.atingiu(progresso)
@@ -69,9 +71,9 @@ def test_pontuacao_total(objetivo: int) -> None:
     progresso = Progresso(jogador)
     estrategia = EstrategiaPontuacao(objetivo)
     for _ in range(objetivo // 100 - 1):
-        registar(jogador, progresso, 100, False)
+        registar(jogador, progresso, 100, True)
     assert not estrategia.atingiu(progresso)
-    registar(jogador, progresso, 100, False)
+    registar(jogador, progresso, 100, True)
     assert estrategia.atingiu(progresso)
 
 
@@ -82,7 +84,7 @@ def test_pontuacao_individual() -> None:
     registar(jogador, progresso, 70, True)
     registar(jogador, progresso, 70, True)
     assert not estrategia.atingiu(progresso)
-    registar(jogador, progresso, 100, False)
+    registar(jogador, progresso, 100, True)
     assert estrategia.atingiu(progresso)
 
 
@@ -95,7 +97,7 @@ def test_sequencia(objetivo: int, interrupcao: int) -> None:
     for _ in range(objetivo - 1):
         registar(jogador, progresso, 100, True)
     assert not estrategia.atingiu(progresso)
-    registar(jogador, progresso, interrupcao, True)
+    registar(jogador, progresso, interrupcao, interrupcao != 0)
     assert not estrategia.atingiu(progresso)
     for _ in range(objetivo):
         registar(jogador, progresso, 100, True)
@@ -142,7 +144,7 @@ def test_historico_impossivel(scores: list[int], ultimo: int, sequencia: int) ->
     jogador = JogadorDemo()
     progresso = Progresso(jogador)
     for score in scores:
-        jogador.registar(score, None)
+        jogador.registar(score, "Truta" if score else None)
     with pytest.raises(ValueError):
         progresso.restaurar(ultimo, sequencia)
     assert progresso.ultimo_score == progresso.sequencia == 0

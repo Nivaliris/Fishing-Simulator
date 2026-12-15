@@ -4,7 +4,7 @@ from models.peixe import Peixe
 
 
 class Jogador:
-    """Gere o progresso e o inventário de objetos Peixe por composição."""
+    "Classe que gere os dados do jogador e agrega objetos Peixe no inventário."
 
     def __init__(self, nome: str = "Jogador") -> None:
         if not isinstance(nome, str) or not nome.strip():
@@ -28,20 +28,25 @@ class Jogador:
 
     @property
     def capturas(self) -> int:
+        # O total de capturas é calculado sem manter um segundo contador.
         return len(self._inventario)
 
     def registar(self, score: int, peixe: object | None) -> None:
-        """Regista os pontos do desafio, mesmo quando não há captura."""
+        "Regista o resultado final de uma tentativa, com ou sem captura."
         if score not in (0, 40, 70, 100):
             raise ValueError("Pontuação inválida.")
         if peixe is not None and not isinstance(peixe, Peixe):
             raise TypeError("A captura deve ser um objeto Peixe.")
+        # O menu entrega a classificação final; impedimos resultados contraditórios.
+        if (score == 0) != (peixe is None):
+            raise ValueError("A pontuação deve corresponder ao resultado da captura.")
         self._pontos += score
         self._tentativas += 1
         if isinstance(peixe, Peixe):
             self._inventario.append(peixe)
 
     def para_dict(self) -> dict[str, Any]:
+        # Reutilizamos a serialização de Peixe para guardar cada objeto do inventário.
         return {
             "nome": self.nome,
             "pontos": self.pontos,
@@ -61,6 +66,7 @@ class Jogador:
             raise ValueError("Inventário inválido.")
         if tentativas < len(inventario) or not 0 <= pontos <= tentativas * 100:
             raise ValueError("Progresso inválido.")
+        # Mantemos o formato antigo do save: os totais históricos são preservados.
         jogador._pontos = pontos
         jogador._tentativas = tentativas
         jogador._inventario = [Peixe.de_dict(peixe) for peixe in inventario]

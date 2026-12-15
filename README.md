@@ -18,7 +18,7 @@ O projeto aplica os conhecimentos adquiridos durante as aulas e explora técnica
 - Sistema de pesca com cinco espécies e cinco raridades.
 - Minijogos de sequência, precisão e cálculo rápido.
 - Avaliação do desempenho através do tempo e da correção das respostas.
-- Probabilidade de captura influenciada pelo desempenho no minijogo.
+- Captura garantida após um desafio bem-sucedido, com raridades influenciadas pelo desempenho.
 - Pontuação, inventário, estatísticas e catálogo de peixes.
 - Sistema de oito conquistas, com notificações de desbloqueio únicas.
 - Menu interativo e apresentação no terminal.
@@ -51,7 +51,7 @@ O projeto aplica os conhecimentos adquiridos durante as aulas e explora técnica
 
 - Representação dos peixes e respetivas características.
 - Gestão dos dados do jogador, pontos, inventário e estatísticas.
-- Probabilidades de captura e catálogo de espécies.
+- Sorteio ponderado das espécies e catálogo de peixes.
 - Factory Pattern para criação de peixes independentes e geração de pesos.
 - Serialização e desserialização de peixes e jogador.
 - Leitura e escrita atómica de ficheiros JSON através de `GestorSave`.
@@ -105,6 +105,7 @@ As técnicas adicionais devem ser compreendidas, justificadas e devidamente docu
 FishingSimulator
   ├─ Minijogo.jogar() → score
   ├─ SistemaPesca.capturar(score) → Peixe ou None
+  ├─ Classificação final → 0 se não houver captura
   ├─ Jogador.registar(score, peixe)
   ├─ PublicadorPesca.notificar(EventoPesca)
   │    └─ GestorConquistas.atualizar(evento)
@@ -123,12 +124,12 @@ Cada classe deve possuir uma breve descrição da sua responsabilidade, propósi
 
 ```python
 class Minijogo(ABC):
-    """Classe abstrata que define os desafios e a avaliação pelo tempo."""
+    "Classe abstrata que define os desafios e a avaliação pelo tempo."
 ```
 
 ```python
 class GestorConquistas(Observador):
-    """Classe que liga os eventos de pesca às estratégias de desbloqueio."""
+    "Classe que liga os eventos de pesca às estratégias de desbloqueio."
 ```
 
 Os comentários internos explicam decisões importantes, regras do jogo e comportamentos não imediatamente evidentes. Devem ser evitados comentários redundantes que apenas repetem o significado de uma instrução.
@@ -233,21 +234,35 @@ Por defeito, os limites temporais são inclusivos e configuráveis individualmen
 | MEH... | Mais de 6 e até 10 segundos | 40 |
 | TENTASTE! | Resposta errada ou mais de 10 segundos | 0 |
 
-Uma tentativa concluída conta para as estatísticas mesmo quando o peixe escapa. Os pontos são atribuídos pelo resultado do minijogo, independentemente do sucesso da captura.
+Uma tentativa concluída conta para as estatísticas, mesmo quando falha. Uma classificação BOA, OK ou MEH garante uma captura e atribui os pontos correspondentes. Uma resposta errada ou fora do tempo resulta em TENTASTE, sem captura nem pontos. O jogador recebe a classificação final e rejeita combinações contraditórias de pontos e captura.
 
 ### Sistema de pesca e raridades
 
-O sistema escolhe uma espécie uniformemente do catálogo. A probabilidade efetiva de captura dessa espécie é calculada por `chance_base * score / 100`. Um score igual a zero não permite capturas. A raridade é calculada apenas a partir da chance base, sem ser afetada pelo resultado do desafio. A chance indicada no catálogo é a chance base da espécie selecionada, não a probabilidade total de pescar essa espécie numa tentativa.
+O resultado do minijogo determina o sucesso da captura. Quando o score é positivo, o sistema usa `random.choices` para selecionar uma espécie com pesos calculados por `(chance / 100) ** (100 / score)`. As espécies comuns são mais frequentes; um melhor resultado aumenta a probabilidade relativa de espécies raras. Não existe um segundo sorteio que possa anular uma resposta correta.
 
-| Espécie | Chance base | Raridade | Peso possível (kg) |
+O atributo `chance` mantém o nome e os valores do formato original do save, mas representa agora um índice base de frequência entre 0 e 100, não uma probabilidade individual em percentagem. A raridade é derivada desse índice e permanece igual independentemente do score. A Factory cria um novo objeto com peso variável após cada seleção.
+
+| Espécie | Índice base | Raridade | Peso possível (kg) |
 |---|---:|---|---:|
-| Sardinha | 85% | Comum | 0,1–0,4 |
-| Carapau | 65% | Incomum | 0,2–1,0 |
-| Robalo | 40% | Raro | 0,5–5,0 |
-| Atum | 15% | Lendário | 5–30 |
-| Espadarte | 5% | Mítico | 20–100 |
+| Sardinha | 85 | Comum | 0,1–0,4 |
+| Carapau | 65 | Incomum | 0,2–1,0 |
+| Robalo | 40 | Raro | 0,5–5,0 |
+| Atum | 15 | Lendário | 5–30 |
+| Espadarte | 5 | Mítico | 20–100 |
 
-Os intervalos de raridade são: Comum (80–100%), Incomum (50–<80%), Raro (30–<50%), Lendário (10–<30%) e Mítico (0–<10%). Cada captura cria um novo objeto `Peixe`, com peso individual.
+Os intervalos do índice de raridade são: Comum (80–100), Incomum (50–<80), Raro (30–<50), Lendário (10–<30) e Mítico (0–<10).
+
+Probabilidades teóricas de cada espécie, após uma captura garantida (valores arredondados):
+
+| Espécie | BOA (100) | OK (70) | MEH (40) |
+|---|---:|---:|---:|
+| Sardinha | 40,48% | 47,09% | 59,62% |
+| Carapau | 30,95% | 32,10% | 30,49% |
+| Robalo | 19,05% | 16,04% | 9,06% |
+| Atum | 7,14% | 3,95% | 0,78% |
+| Espadarte | 2,38% | 0,82% | 0,05% |
+
+O gerador aleatório é injetável no sistema de pesca para permitir testes determinísticos, mas no jogo normal é inicializado sem uma seed fixa.
 
 ### Conquistas
 
@@ -297,7 +312,7 @@ O formato do ficheiro tem uma versão explícita. Exemplo após a primeira captu
 }
 ```
 
-A raridade e o número de capturas são recalculados, evitando informação redundante. Os totais são consultados diretamente no jogador e não são guardados novamente no histórico das conquistas.
+A raridade e o número de capturas são recalculados, evitando informação redundante. O formato de save mantém-se na versão 1; os totais históricos de saves anteriores são preservados. Os totais são consultados diretamente no jogador e não são guardados novamente no histórico das conquistas.
 
 Caso o ficheiro esteja inválido, incompatível ou inacessível, o jogo apresenta uma mensagem e termina sem o substituir. Não é iniciado automaticamente um novo jogo sobre um save inválido. Para começar de novo, mover o ficheiro anterior para outro local ou indicar um novo caminho com `--save`. Em caso de falha de escrita, a última tentativa pode não ter sido guardada; o jogo termina com código de erro em vez de anunciar uma gravação bem-sucedida. Não utilizar simultaneamente duas instâncias do jogo com o mesmo ficheiro de progresso.
 
@@ -306,7 +321,7 @@ Caso o ficheiro esteja inválido, incompatível ou inacessível, o jogo apresent
 | Componente | Interface utilizada |
 |---|---|
 | `SistemaPesca` | `capturar(score: int) -> Peixe \| None`; `catalogo() -> str`. |
-| `Jogador` | `registar(score, peixe)`, `inventario()`, `estatisticas()`; propriedades `nome`, `pontos`, `tentativas` e `capturas`. |
+| `Jogador` | `registar(score, peixe)` (classificação final: zero sem captura, positiva com captura), `inventario()`, `estatisticas()`; propriedades `nome`, `pontos`, `tentativas` e `capturas`. |
 | `Jogador` / `Peixe` | `para_dict()` e `de_dict(dados)` para converter e reconstruir objetos. |
 | `GestorConquistas` | `atualizar(evento)`, `mostrar()`, `para_dict()` e `de_dict(fonte, dados)`. |
 | `GestorSave` | `carregar() -> dict`, `guardar(dados) -> None` e propriedade `caminho`. |
@@ -346,7 +361,7 @@ python -m pytest -v --cov --cov-report=term-missing --cov-report=html
 
 ### Âmbito dos testes
 
-- Parte A: validação de atributos, fronteiras de raridade, pesos, registo de tentativas, inventários independentes, Factory, probabilidades determinísticas, round-trip de serialização e preservação do save em caso de falha.
+- Parte A: validação de atributos, fronteiras de raridade, pesos, registo de tentativas, inventários independentes, Factory, captura garantida, distribuição ponderada determinística, round-trip de serialização e preservação do save em caso de falha.
 - Parte B: classes abstratas, limites temporais, respostas corretas/incorretas, pistas, sequências, critérios de conquistas, múltiplos observadores, desbloqueio único, menu e apresentação do terminal.
 - Integração: objetos reais das duas partes, fluxo do minijogo até ao JSON, recuperação de conquistas e sequências, nome do jogador, ficheiros inválidos, falhas de escrita, interrupções, isolamento da demonstração e execução do ponto de entrada num processo independente.
 

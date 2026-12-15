@@ -2,7 +2,7 @@ from enum import Enum
 
 
 class Raridade(Enum):
-    """Define as categorias de raridade dos peixes."""
+    "Enum que centraliza as raridades utilizadas pelos peixes e pelo catálogo."
 
     COMUM = "Comum"
     INCOMUM = "Incomum"

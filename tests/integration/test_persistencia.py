@@ -1,4 +1,4 @@
-"""Integração real de jogador, pesca, conquistas, menu e ficheiro JSON."""
+"Integração real de jogador, pesca, conquistas, menu e ficheiro JSON."
 
 import json
 import random
@@ -20,7 +20,7 @@ from utils.sessao import Sessao
 
 
 class DesafioFixo(Minijogo):
-    """Executa um resultado conhecido para isolar o relógio nos testes."""
+    "Executa um resultado conhecido para isolar o relógio nos testes."
 
     def __init__(self, score: int) -> None:
         super().__init__("Desafio de teste")
@@ -58,7 +58,7 @@ def test_captura_real_e_reabertura(tmp_path: Path, capsys: pytest.CaptureFixture
         "sequencia": 2,
         "desbloqueadas": ["First Catch", "Perfect Catch"],
     }
-    assert dados["jogador"]["inventario"][0]["nome"] == "Sardinha"
+    assert dados["jogador"]["inventario"][0]["nome"] == "Carapau"
     capsys.readouterr()
     recuperada = Sessao.carregar(gestor)
     assert capsys.readouterr().out == ""
@@ -80,18 +80,22 @@ def test_captura_real_e_reabertura(tmp_path: Path, capsys: pytest.CaptureFixture
     assert "On Fire" in final.conquistas.para_dict()["desbloqueadas"]
 
 
-def test_fuga_com_pontos_e_sem_captura(tmp_path: Path):
+@pytest.mark.parametrize("score", [0, 40, 70, 100])
+def test_resultado_final_guardado(tmp_path: Path, score: int):
     gestor = GestorSave(tmp_path / "save.json")
     sessao = Sessao(Jogador("Íris"), gestor)
-    # Seed 0 seleciona Atum; a tentativa de 70 falha o teste de probabilidade.
-    jogar(sessao, 70, seed=0)
+    # Uma resposta correta garante captura, mesmo com uma seed antes desfavorável.
+    jogar(sessao, score, seed=0)
     final = Sessao.carregar(gestor)
     assert (
         final.jogador.pontos,
         final.jogador.tentativas,
         final.jogador.capturas,
-    ) == (70, 1, 0)
-    assert final.conquistas.para_dict()["desbloqueadas"] == []
+    ) == (score, 1, int(score > 0))
+    esperadas = ["First Catch"] if score else []
+    if score == 100:
+        esperadas.append("Perfect Catch")
+    assert final.conquistas.para_dict()["desbloqueadas"] == esperadas
 
 
 def test_oito_conquistas_persistidas(tmp_path: Path):
@@ -257,7 +261,7 @@ def test_minijogo_real_ate_ao_save(tmp_path: Path, capsys):
     dados = gestor.carregar()
     assert dados["jogador"]["pontos"] == 100
     assert dados["jogador"]["tentativas"] == 1
-    assert dados["jogador"]["inventario"][0]["nome"] == "Sardinha"
+    assert dados["jogador"]["inventario"][0]["nome"] == "Carapau"
     assert dados["conquistas"]["desbloqueadas"] == ["First Catch", "Perfect Catch"]
     texto = capsys.readouterr().out
     assert "MINIJOGO: Sequência" in texto

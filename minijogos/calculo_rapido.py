@@ -11,7 +11,7 @@ from .minijogo import Minijogo
 class CalculoRapido(Minijogo):
     "Classe que herda Minijogo para avaliar respostas a cálculos simples."
 
-    def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)):
+    def __init__(self, limites: tuple[float, float, float] = (3, 6, 10)) -> None:
         super().__init__("Cálculo rápido", limites)
 
     def jogar(self) -> int:
@@ -19,6 +19,7 @@ class CalculoRapido(Minijogo):
         operador = random.choice(["+", "-"])
         correto = a + b if operador == "+" else a - b
         print(f"{a} {operador} {b} = ?")
+        # Iniciamos a contagem depois de apresentar a operação ao jogador.
         inicio = time.monotonic()
         resposta = Terminal.ler("Resposta: ")
         segundos = time.monotonic() - inicio
